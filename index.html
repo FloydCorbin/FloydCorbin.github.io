@@ -58,9 +58,7 @@
         }());
     </script>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div id="top">
-
-        <header class="header full-width">
+    <header id="top" class="header full-width">
             <picture>
                 <source srcset="IMG_3437.webp" type="image/webp">
                 <img class="profile-image" src="IMG_3437.jpg" alt="Portrait of S. Floyd Corbin" width="224" height="240"
@@ -69,52 +67,41 @@
 
             <h1 class="page-title">S. Floyd Corbin</h1>
 
-        </header>
-        <nav id="highlighting-nav" class="full-width navbar sticky-top" aria-label="Primary navigation">
+    </header>
+    <nav id="highlighting-nav" class="full-width navbar sticky-top" aria-label="Primary navigation">
 
-            <ul class="nav nav-pills">
-                <li class="nav-item">
-                    <a class="nav-link active" href="/index.html" aria-current="page">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#skills_interests">Skills/Interests</a>
-                </li>
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link active" href="/index.html" aria-current="page">Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#skills_interests">Skills/Interests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#portfolio">Portfolio</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#contact">Contact</a>
+            </li>
+        </ul>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="#portfolio">Portfolio</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#contact">Contact</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#blog">Blog</a>
-                </li>
+        <!-- Mobile menu: shown at 768px and below; the desktop list above is shown above 768px -->
+        <div id="mobile-nav" class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="mobile-menu-button"
+                data-bs-toggle="dropdown" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+            <ul id="mobile-menu" class="dropdown-menu" aria-labelledby="mobile-menu-button">
+                <li><a class="dropdown-item" href="/index.html">Home</a></li>
+                <li><a class="dropdown-item" href="#skills_interests">Skills/Interests</a></li>
+                <li><a class="dropdown-item" href="#portfolio">Portfolio</a></li>
+                <li><a class="dropdown-item" href="#contact">Contact</a></li>
             </ul>
+        </div>
 
-            <button type="button" class="nav-link contrast-toggle" data-contrast-toggle aria-pressed="false"
-                aria-label="Enable high contrast mode">High contrast</button>
+        <!-- Contrast control is a sibling of the menu so it stays visible at every width -->
+        <button type="button" class="nav-link contrast-toggle" data-contrast-toggle aria-pressed="false"
+            aria-label="Enable high contrast mode">High contrast</button>
 
-            <!-- Mobile -->
-            <div id="mobile-nav" class="dropdown small-mobile">
-                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2"
-                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Toggle navigation menu">
-                    Menu
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="dropdownMenu2">
-                    <li><a class="dropdown-item" href="/index.html">Home</a></li>
-                    <li><a class="dropdown-item" href="#skills_interests">Skills/Interests</a></li>
-                    <li><a class="dropdown-item" href="#portfolio">Portfolio</a></li>
-                    <li><a class="dropdown-item" href="#contact">Contact</a></li>
-                    <li><a class="dropdown-item" href="#blog">Blog</a></li>
-                    <li>
-                        <button type="button" class="dropdown-item contrast-toggle" data-contrast-toggle aria-pressed="false"
-                            aria-label="Enable high contrast mode">High contrast</button>
-                    </li>
-                </ul>
-            </div>
-
-        </nav>
-    </div>
+    </nav>
     <main id="main-content" data-bs-spy="scroll" data-bs-target="#highlighting-nav" data-bs-offset="0" class="scrollspy main-content"
         tabindex="0">
         <section id="about">
@@ -299,8 +286,6 @@
                     </dl>
                 </article>
             </div>
-            <img class="under-construction-image" src="under-construction.png" loading="lazy" decoding="async"
-                alt="Teddy bear holding a sign that says under construction">
         </section>
         <section id="contact">
             <h2>Contact</h2>
@@ -310,14 +295,11 @@
             </p>
             <p>Available for quality strategy, digital project leadership, and mentoring conversations.</p>
         </section>
-        <section id="blog">
-            <h2>Blog</h2>
-            <p>Thoughts on quality engineering, digital delivery, and practical lessons from project work are coming soon.</p>
-            <footer>
-                <p class="copywright">&copy; <span class="current-year">2026</span> S. Floyd Corbin</p>
-            </footer>
-        </section>
     </main>
+
+    <footer>
+        <p class="copywright">&copy; <span class="current-year">2026</span> S. Floyd Corbin</p>
+    </footer>
 
 </body>
 
