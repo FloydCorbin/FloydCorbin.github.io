@@ -94,6 +94,19 @@ section {
     color: var(--white);
 }
 
+.header-text {
+    max-width: 42rem;
+}
+
+/* Bold and at least 19px so it counts as large text for WCAG contrast on the header color */
+.page-tagline {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.2rem, 1.6vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--white);
+}
+
 h1 {
     font-size: clamp(2.25rem, 4vw, 4rem);
     line-height: 1.1;
