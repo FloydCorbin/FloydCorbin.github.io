@@ -438,6 +438,13 @@ img:focus-visible {
     font-size: clamp(1.4rem, 2vw, 1.9rem);
 }
 
+.case-study-meta {
+    margin: -0.5rem 0 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--formal-blue);
+}
+
 .case-study dl {
     margin: 0;
 }
