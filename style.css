@@ -278,6 +278,10 @@ img:focus-visible {
     content: "— ";
 }
 
+.quote-area[hidden] {
+    display: none;
+}
+
 .quote-area {
     position: relative;
     width: min(100%, 56rem);
@@ -304,8 +308,7 @@ img:focus-visible {
     overflow: visible;
 }
 
-.skills-container,
-.portfolio-container {
+.skills-container {
     display: grid;
     gap: 1.25rem;
     margin-top: 1.5rem;
@@ -315,14 +318,7 @@ img:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.portfolio-container {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .skill-group,
-.quality-assurance,
-.pm-ba,
-.web-development,
 .interests-container {
     min-width: 0;
 }
@@ -382,41 +378,6 @@ img:focus-visible {
     left: 0;
     color: var(--sky);
     font-weight: 700;
-}
-
-.portfolio-card {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    margin: 0 auto;
-    padding: 0.75rem;
-    border-radius: 1rem;
-    box-shadow: 0 10px 24px rgba(31, 42, 55, 0.12);
-    background: var(--surface);
-    height: 200px;
-    object-fit: cover;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.portfolio-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(31, 42, 55, 0.2);
-}
-
-.portfolio-card-title {
-    position: relative;
-    bottom: auto;
-    margin: 0.5rem 0 0;
-    color: var(--formal-blue);
-    font-size: 0.95rem;
-    word-wrap: break-word;
-    text-align: center;
-}
-
-.portfolio-card-title:hover,
-.portfolio-card-title:visited {
-    color: var(--formal-blue);
 }
 
 .case-study-list {
@@ -548,8 +509,7 @@ footer {
         height: 96px;
     }
 
-    .skills-container,
-    .portfolio-container {
+    .skills-container {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -588,8 +548,7 @@ footer {
         max-width: min(90vw, 100%);
     }
 
-    .skills-container,
-    .portfolio-container {
+    .skills-container {
         grid-template-columns: 1fr;
     }
 
