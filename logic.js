@@ -82,6 +82,7 @@ $(function () {
   var selectedQuote = stoicQuotes[randomIndex];
   $("#quote").text(selectedQuote.quote);
   $("#author").text(selectedQuote.author + " — " + selectedQuote.source);
+  $(".quote-area").prop("hidden", false);
 });
 
 
