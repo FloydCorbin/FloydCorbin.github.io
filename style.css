@@ -357,6 +357,20 @@ img:focus-visible {
     margin-top: 1.5rem;
 }
 
+.credentials h4 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.credential-list {
+    margin: 0 0 0.75rem 0.5rem;
+    padding-left: 1.5rem;
+}
+
+.credential-list li {
+    margin-bottom: 0.45rem;
+}
+
 .interest-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
