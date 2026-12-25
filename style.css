@@ -575,3 +575,10 @@ footer {
         scroll-behavior: auto !important;
     }
 }
+
+.side-project{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin:1.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--border);color:var(--formal-blue);text-decoration:none}
+.side-project img{flex:0 1 220px;width:220px;min-width:0}
+.side-project>span{flex:1 1 240px}
+.side-project strong{display:block;font-size:1.1rem}
+.side-project-cta{display:block;margin-top:.6rem;color:var(--sky);font-weight:600;text-decoration:underline}
+@media(max-width:600px){.side-project{justify-content:center}}

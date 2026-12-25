@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Impossible stairs in 3D</title>
+<meta name="description" content="An interactive three.js model of an impossible staircase. Drag to turn it and see how the illusion works.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#86bdd8,#17405e);--ink:light-dark(#0e1a26,#f1ede6);--btn:light-dark(#f1ede6,#0d1c2a);--on:light-dark(#0e1a26,#f1ede6);--onink:light-dark(#f1ede6,#0e1a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 Jost,"Avenir Next",Futura,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+#note{position:fixed;top:14px;left:16px;right:16px;margin:0;text-align:center;pointer-events:none;text-wrap:balance}
+#home{position:fixed;z-index:1;top:0;left:8px;padding:11px 8px;color:inherit;text-underline-offset:3px}
+#home:focus-visible{outline:3px solid #ff7a4d}
+@media(max-width:760px){#note{top:44px!important}}
+#bar{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
+button{pointer-events:auto;min-height:44px;padding:0 16px;border:2px solid #0e1a26;border-radius:8px;background:var(--btn);color:var(--ink);font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ff7a4d}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<a id="home" href="/">Back to portfolio</a>
+<canvas id="c" tabindex="0" aria-label="3D model of interlocking stairs and arches. Drag or use arrow keys to rotate."></canvas>
+<p id="note" role="status">Loading the model…</p>
+<div id="bar">
+<button data-view="home">Original view</button><button data-view="side">Side</button><button data-view="back">Behind</button><button data-view="top">Above</button>
+<button id="spin" aria-pressed="false">Spin</button><button id="guess" aria-pressed="false">Show guesses</button>
+</div>
+<script>addEventListener('error',()=>{const n=document.getElementById('note');if(n.textContent.startsWith('Loading'))n.textContent='The 3D library could not load. Check your connection and reload.'},true)</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- Coordinates ----------
+   Everything is measured off the drawing in its own pixels.
+   x runs down-right, z runs down-left, v is height. From the original angle:
+     pixel across = 300 + x - z      pixel down = 400 + (x + z)/2 - v
+   Moving a part by (t,t,t) doesn't change how it looks from there, which is
+   how the impossible joins line up. VS turns pixel height into true height. */
+const VS=Math.sqrt(2/3);
+const W=(x,v,z)=>new THREE.Vector3(x,v*VS,z);
+
+/* ---------- Palettes: top, left face (from > to across gradient), right face, hidden sides ---------- */
+const CREAM='#e6e1da',STONE='#c1beb8',SKY='#69a9c6',NAVY='#2c4a7c',SLATE='#59636d',INK='#344458';
+const pal=(z0,z1,g0,g1,px,nx=SKY,nz=INK)=>({z0,z1,g:[g0,g1],px,nx,nz});
+const P={
+  frame:pal(STONE,SKY,235,345,NAVY),
+  foot:pal(SKY,SKY,0,1,NAVY),
+  leg:pal(SKY,SKY,0,1,SLATE),
+  column:pal(STONE,STONE,0,1,'#274a80'),
+  arm:pal(SKY,SKY,0,1,NAVY,STONE),
+  base:pal(STONE,SKY,280,350,NAVY),
+  floor:pal(SKY,SKY,0,1,'#3e4d5e'),
+  wall:pal(STONE,STONE,0,1,'#465362'),
+  ring:pal('#4a86b0','#4a86b0',0,1,'#465362'),
+  reveal:pal(STONE,STONE,0,1,'#465362'),
+  tower:pal(STONE,STONE,0,1,'#35608f'),
+  upper:pal(SKY,SKY,0,1,NAVY),
+  bridge:pal(SKY,SKY,0,1,'#606a73'),
+  steps:pal(SKY,SKY,0,1,NAVY),
+  post:pal('#35608f','#35608f',0,1,'#28457c')
+};
+
+/* ---------- Shared shader: flat poster colours chosen by face direction ---------- */
+const guess={value:0},homeTex={value:null},homeMat={value:new THREE.Matrix4()};
+const vert=`varying vec3 vN,vP;void main(){vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const col=h=>new THREE.Color(h).convertLinearToSRGB();   // keep the hex values as they are
+function mat(p){return new THREE.ShaderMaterial({vertexShader:vert,side:THREE.DoubleSide,
+  uniforms:{top:{value:col(CREAM)},z0:{value:col(p.z0)},z1:{value:col(p.z1)},g:{value:new THREE.Vector2(...p.g)},px:{value:col(p.px)},nx:{value:col(p.nx)},nz:{value:col(p.nz)},guess,homeTex,homeMat},
+  fragmentShader:`varying vec3 vN,vP;uniform vec3 top,z0,z1,px,nx,nz;uniform vec2 g;uniform float guess;uniform sampler2D homeTex;uniform mat4 homeMat;
+  void main(){vec3 n=normalize(vN),w=n*n;float s=300.+vP.x-vP.z;
+    vec3 f=mix(z0,z1,smoothstep(g.x,g.y,s));
+    vec3 c=(n.y>0.?top:vec3(.13,.2,.32))*w.y+(n.z>0.?f:nz)*w.z+(n.x>0.?px:nx)*w.x;
+    c*=.95+.09*smoothstep(-120.,330.,vP.y);
+    if(guess>0.){vec4 q=homeMat*vec4(vP,1.);float d=texture2D(homeTex,q.xy*.5+.5).a;
+      bool seen=dot(n,vec3(1.,.8165,1.))>.01&&d<dot(vP,vec3(.6124,.5,.6124))+4.;
+      if(!seen)c=mix(c,vec3(1.,.45,.28),.62*guess);}
+    gl_FragColor=vec4(c,1.);}`})}
+
+/* ---------- Solid builders ---------- */
+const scene=new THREE.Scene();
+function prism(poly,a,b,to,p){                      // polygon swept from a to b
+  if(THREE.ShapeUtils.area(poly.map(q=>new THREE.Vector2(...q)))<0)poly=[...poly].reverse();
+  const pts=[],put=(...t)=>pts.push(...t),flat=poly.map(q=>new THREE.Vector2(...q));
+  const A=poly.map(q=>to(q,a)),B=poly.map(q=>to(q,b));
+  for(const [i,j,k] of THREE.ShapeUtils.triangulateShape(flat,[])){put(A[k],A[j],A[i]);put(B[i],B[j],B[k])}
+  poly.forEach((_,i)=>{const j=(i+1)%poly.length;put(A[i],A[j],B[j],A[i],B[j],B[i])});
+  // orient outwards whichever axis was swept
+  const e1=to([1,0],0).sub(to([0,0],0)),e2=to([0,1],0).sub(to([0,0],0)),e3=to([0,0],1).sub(to([0,0],0));
+  if(e1.cross(e2).dot(e3)<0)for(let i=0;i<pts.length;i+=3)[pts[i],pts[i+1]]=[pts[i+1],pts[i]];
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo,p.m??=mat(p)));
+}
+const alongZ=(poly,z0,z1,p)=>prism(poly,z0,z1,([x,v],z)=>W(x,v,z),p);   // poly in x,v
+const alongX=(poly,x0,x1,p)=>prism(poly,x0,x1,([z,v],x)=>W(x,v,z),p);   // poly in z,v
+const slab=(poly,v0,v1,p)=>prism(poly,v0,v1,([x,z],v)=>W(x,v,z),p);     // poly in x,z
+const box=(x0,x1,z0,z1,v0,v1,p)=>slab([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],v0,v1,p);
+const arc=(c,v,r,from=Math.PI,to=0)=>Array.from({length:25},(_,i)=>{const t=from+(to-from)*i/24;return[c+r*Math.cos(t),v+r*Math.sin(t)]});
+
+/* ---------- 1. Front frame: arch on the left, tall leg on the right ---------- */
+alongZ([[-10,40],[-10,217],[172,217],[172,183],[52,183],...arc(32,178,20,0,Math.PI),[12,40]],78,100,P.frame);
+box(-10,172,50,78,199,217,P.frame);
+box(52,172,50,78,183,199,P.frame);
+box(172,202,50,100,183,217,P.leg);
+alongX([[100,32],[100,183],[50,183],[50,32],[54.5,32],...arc(71,141,16.5),[87.5,32]],172,202,P.leg);
+alongZ([[172,32],[172,-54],[177,-54],...arc(189.5,-13,12.5),[202,-54],[202,32]],78,100,P.foot);
+
+/* ---------- 2. Column, tucked under the beam ---------- */
+box(43,83,63,90,-118,184,P.column);
+box(43,83,90,150,-90,-63,P.column);
+
+/* ---------- 3. Left arm: down four steps, then a mitred end ---------- */
+alongZ([[-75,82],[-75,149],[-34,149],[-34,137.5],[-17,137.5],[-17,126],[-1,126],[-1,114.5],[15,114.5],[15,82]],138,186.5,P.arm);
+slab([[15,138],[90,138],[138.5,186.5],[15,186.5]],82,103,P.arm);
+box(-75,-40,-28,138,121,149,P.arm);
+box(-75,-12,-28,0,121,149,P.arm);            // hidden turn that leads back to the arch
+box(-27,-10,-28,0,68,149,P.arm);
+box(-27,-10,-28,84,68,114,P.arm);
+box(-10,12,100,140,40,65,P.column);          // hidden bracket
+box(-10,12,138,158,60,84,P.column);
+
+/* ---------- 4. Base: post, landing, three steps, floor ---------- */
+box(73,96,161,183,-12,83,P.base);
+alongZ([[73,-76],[73,-12],[160,-12],[160,-26],[172.5,-26],[172.5,-40],[185,-40],[185,-76]],141,183,P.base);
+box(185,235,102,183,-76,-54,P.base);
+box(174,235,86,102,-76,-54,P.base);
+box(234,235.2,80,183,-76,-54,P.floor);
+box(202,235,80,100,-54,32,P.wall);
+
+/* ---------- 5. Right ring with its long window ---------- */
+slab([[158,-9],[235,-9],[235,100],[202,100],[202,99],[172,99],[172,40],[158,40]],4,32,P.wall);
+box(203,235,-118,-9,4,32,P.wall);
+box(203,235,-118,-72,32,98,P.reveal);
+slab([[203,-118],[235,-118],[235,79],[203,47]],98,130,P.ring);
+box(63,203,-118,-82,98,130,P.ring);
+box(32,63,-84,-70,60,184,P.post);
+box(32,63,-118,-84,98,130,P.ring);
+
+/* ---------- 6. Lower stair, up through the leg's arch to an inner shelf ---------- */
+box(172,225,44,100,32,46,P.steps);
+[[213,60],[203,74],[190,88],[178,102]].forEach(([x,v])=>box(172,x,46,86,32+(v>60?0:14),v,P.steps));
+box(98,172,56,96,72,102,P.steps);
+
+/* ---------- 7. Middle stair, off the roof and out through the bridge's arch ---------- */
+{const t=[];for(let k=5;k>=0;k--){const x=238-14*k,v=160.75+11.25*k;t.push([x-14,v],[x,v])}
+alongZ([[154,189],...t,[238,149],[224,139],[196,161],[168,184]],13,50,P.steps)}
+
+/* ---------- 8. Bridge: slanted tip, arch and post ---------- */
+alongX([[-9,98],[-9,333],[166,333],[134,301],[48,301],...arc(29.5,292,18.5,0,Math.PI),[11,98]],178,196,P.bridge);
+box(190,205,-9,11,98,128,P.bridge);
+
+/* ---------- 9. Tower and its descending roof ---------- */
+alongZ([[26,217],[26,385],[67,385],[67,217],[63,217],...arc(49.5,283,13.5,0,Math.PI),[36,217]],47,74,P.tower);
+box(26,67,10,47,345,385,P.tower);
+alongZ([[67,345],[67,385],[127,385],[127,372],[145,372],[145,359],[162,359],[162,346],[178,346],[178,305],[147,305],[147,345]],10,47,P.upper);
+
+/* ---------- Camera ---------- */
+const canvas=document.getElementById('c'),note=document.getElementById('note');
+const R=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,preserveDrawingBuffer:false});
+R.outputColorSpace=THREE.LinearSRGBColorSpace;R.setClearColor(0,0);
+const target=W(88,97.5,31),cam=new THREE.OrthographicCamera(-1,1,1,-1,1,3000);
+const VIEWS={home:[Math.PI/3,Math.PI/4],side:[1.35,Math.PI*.5+.35],back:[Math.PI/3,Math.PI*1.25],top:[.12,Math.PI/4]};
+const place=(phi,th)=>cam.position.setFromSphericalCoords(1400,phi,th).add(target);
+place(...VIEWS.home);
+const ctl=new OrbitControls(cam,canvas);
+ctl.target.copy(target);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;ctl.minZoom=.6;ctl.maxZoom=5;ctl.minPolarAngle=.05;ctl.maxPolarAngle=Math.PI-.05;ctl.autoRotateSpeed=1.6;
+ctl.update();
+
+/* ---------- Passes: colour, face id, sticker border, final ink ---------- */
+const rt=(f,type)=>new THREE.WebGLRenderTarget(4,4,{minFilter:f,magFilter:f,type});
+const rtCol=rt(THREE.LinearFilter,THREE.UnsignedByteType),rtId=rt(THREE.NearestFilter,THREE.HalfFloatType),rtCut=rt(THREE.LinearFilter,THREE.UnsignedByteType);
+const rtRow=rtCut.clone();rtRow.depthBuffer=rtCut.depthBuffer=false;
+const idMat=new THREE.ShaderMaterial({vertexShader:vert,side:THREE.DoubleSide,fragmentShader:`varying vec3 vN,vP;void main(){vec3 n=normalize(vN);gl_FragColor=vec4(n,1000.+dot(n,vP));}`});
+const depthMat=new THREE.ShaderMaterial({vertexShader:vert,side:THREE.DoubleSide,fragmentShader:`varying vec3 vN,vP;void main(){gl_FragColor=vec4(0.,0.,0.,dot(vP,vec3(.6124,.5,.6124)));}`});
+const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quadScene.add(quad);
+const full=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+const U={tC:{value:rtCol.texture},tI:{value:rtId.texture},tK:{value:rtCut.texture},res:{value:new THREE.Vector2()},px:{value:1},mid:{value:new THREE.Vector2()},turn:{value:0}};
+const span=(axis)=>new THREE.ShaderMaterial({vertexShader:full,uniforms:{...U,tM:{value:axis?rtRow.texture:rtCol.texture}},fragmentShader:`varying vec2 u;uniform sampler2D tM;uniform vec2 res;uniform float px;
+  void main(){float m=30.;for(int i=-26;i<=26;i++){float k=float(i);vec4 q=texture2D(tM,u+vec2(${axis?'0.,k':'k,0.'})*px/res);
+    m=min(m,${axis?'length(vec2(k,q.r*30.))':'q.a>.5?abs(k):30.'});}gl_FragColor=vec4(m/30.);}`});
+const rowMat=span(0),cutMat=span(1);                // distance to the model: across, then down
+const inkMat=new THREE.ShaderMaterial({vertexShader:full,uniforms:U,transparent:true,blending:THREE.NoBlending,fragmentShader:`varying vec2 u;uniform sampler2D tC,tI,tK;uniform vec2 res,mid;uniform float px,turn;
+  float ln(float d,float w){return 1.-smoothstep(w*.5,w*.5+1.1/px,abs(d));}
+  float ring(vec2 p,vec2 c,float r,float w,float dash){float l=ln(length(p-c)-r,w);if(dash>0.){float a=atan(p.y-c.y,p.x-c.x);l*=step(.4,fract(a*dash));}return l;}
+  vec3 paper(vec2 p){ // blueprint disc, in drawing pixels from its centre
+    float q=cos(turn),s=sin(turn);p=mat2(q,s,-s,q)*p;
+    vec3 c=vec3(.075,.11,.15);vec2 f=abs(fract(p/27.+.5)-.5)*27.,F=abs(fract(p/81.+.5)-.5)*81.;
+    c+=vec3(.05,.1,.12)*max(ln(f.x,.8),ln(f.y,.8));
+    float g=max(ln(F.x,1.2),ln(F.y,1.2))*.45;
+    g=max(g,ring(p,vec2(-81,-81),72.,1.3,0.)*.6);g=max(g,ring(p,vec2(81,81),104.,1.4,14.)*.9);g=max(g,ring(p,vec2(-81,81),100.,1.4,14.)*.9);
+    g=max(g,ring(p,vec2(162,-81),60.,1.3,9.)*.8);g=max(g,ring(p,vec2(0),205.,1.2,0.)*.4);
+    g=max(g,max(ln((p.x-p.y)*.707,1.2)*step(130.,length(p)),ln((p.x+p.y)*.707,1.2)*step(130.,length(p)))*.7);
+    g=max(g,1.-smoothstep(3.4,3.4+1.2/px,length(F)));
+    return mix(c,vec3(.45,.82,.85),g*.85);}
+  void main(){
+    vec4 c=texture2D(tC,u),o=texture2D(tI,u);vec2 fc=u*res;float near=9.;
+    for(int k=1;k<=4;k++)for(int i=0;i<12;i++){float t=6.28318*(float(i)+.5*float(k))/12.,r=float(k)*.62;
+      vec4 q=texture2D(tI,u+vec2(cos(t),sin(t))*r*px/res);
+      bool bo=o.a<1.,bq=q.a<1.;float e=0.;
+      if(bo!=bq)e=r-1.;                                            // outline: heavier
+      else if(!bo){float d=dot(o.xyz,q.xyz);if(d<.85||(d>.9995&&abs(o.a-q.a)>3.))e=r;else e=9.;}
+      else e=9.;
+      near=min(near,e);}
+    float ink=1.-smoothstep(.75,1.7,near);
+    vec2 p=(fc-mid)/px;float d=length(p);
+    float disc=1.-smoothstep(258.,258.+1.5/px,d);
+    float cut=max(1.-smoothstep(19.5,20.8,texture2D(tK,u).r*30.),1.-smoothstep(276.,277.5,d));
+    vec4 r=vec4(vec3(.985),1.)*cut;
+    vec3 b=paper(p);b=mix(b,vec3(.42,.73,.92),ln(d-251.,4.5));b=mix(b,vec3(.05,.07,.1),ln(d-256.,4.));
+    r=mix(r,vec4(b,1.),disc);
+    r=mix(r,vec4(c.rgb/max(c.a,.001),1.),step(.5,c.a));
+    r=mix(r,vec4(.055,.075,.1,1.),ink);
+    gl_FragColor=r;}`});
+const draw=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.clear();R.render(quadScene,quadCam)};
+
+// What the original angle can see: a depth picture kept for "Show guesses"
+{const h=new THREE.OrthographicCamera(-280,280,280,-280,1,3000);h.position.copy(cam.position);h.lookAt(target);h.updateMatrixWorld();
+ const t=new THREE.WebGLRenderTarget(1400,1400,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+ homeMat.value.multiplyMatrices(h.projectionMatrix,h.matrixWorldInverse);
+ scene.overrideMaterial=depthMat;R.setRenderTarget(t);R.setClearColor(0,0);R.render(scene,h);scene.overrideMaterial=null;homeTex.value=t.texture}
+
+let unit=1;
+function size(){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,w<700?2.5:2);
+  R.setPixelRatio(dpr);R.setSize(w,h,false);
+  const bar=document.getElementById('bar').offsetHeight+24,top=note.offsetHeight+note.offsetTop+4;
+  unit=Math.min((w-8)/670,(h-bar-top)/690);                         // screen px per drawing px
+  const wh=w/unit/Math.SQRT2/2,hh=h/unit/Math.SQRT2/2,lift=(bar-top)/2/unit/Math.SQRT2;
+  Object.assign(cam,{left:-wh,right:wh,top:hh-lift,bottom:-hh-lift});cam.updateProjectionMatrix();
+  const W2=Math.round(w*dpr),H2=Math.round(h*dpr);
+  rtCol.setSize(W2,H2);rtId.setSize(W2,H2);rtCut.setSize(W2>>1,H2>>1);rtRow.setSize(W2>>1,H2>>1);
+  U.res.value.set(W2,H2);U.lift=(bar-top)/2*dpr;U.dpr=dpr;dirty=true;
+}
+let dirty=true,tween=null,spin=false,last=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function render(){
+  U.px.value=unit*U.dpr*cam.zoom;
+  U.mid.value.set(U.res.value.x/2-13*U.px.value,U.res.value.y/2+U.lift*1+4*U.px.value);
+  U.turn.value=calm?0:(ctl.getAzimuthalAngle()-Math.PI/4)*.25;
+  R.setRenderTarget(rtCol);R.clear();R.render(scene,cam);
+  scene.overrideMaterial=idMat;R.setRenderTarget(rtId);R.clear();R.render(scene,cam);scene.overrideMaterial=null;
+  draw(rowMat,rtRow);draw(cutMat,rtCut);draw(inkMat,null);
+}
+function go(name){
+  const [p1,t1]=VIEWS[name],p0=ctl.getPolarAngle(),t0=ctl.getAzimuthalAngle();
+  let dt=(t1-t0)%(2*Math.PI);if(dt>Math.PI)dt-=2*Math.PI;if(dt<-Math.PI)dt+=2*Math.PI;
+  setSpin(false);tween={p0,t0,dp:p1-p0,dt,z0:cam.zoom,dz:(name==='home'?1:.86)-cam.zoom,s:performance.now(),d:calm?1:1100};
+}
+const spinB=document.getElementById('spin'),guessB=document.getElementById('guess');
+function setSpin(on){spin=on;ctl.autoRotate=on;spinB.setAttribute('aria-pressed',on)}
+function say(){note.textContent=guess.value?'Orange surfaces are hidden in the drawing, so their shape is a guess.':'Drag to turn it, pinch to zoom.'}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
+spinB.onclick=()=>{setSpin(!spin);tween=spin&&cam.zoom>.86?{p0:ctl.getPolarAngle(),t0:ctl.getAzimuthalAngle(),dp:0,dt:0,z0:cam.zoom,dz:.86-cam.zoom,s:performance.now(),d:500}:null};
+guessB.onclick=()=>{guess.value=guess.value?0:1;guessB.setAttribute('aria-pressed',!!guess.value);say();dirty=true};
+ctl.addEventListener('start',()=>{tween=null});
+ctl.addEventListener('change',()=>dirty=true);
+canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[0,-.12],ArrowRight:[0,.12],ArrowUp:[-.1,0],ArrowDown:[.1,0]}[e.key];if(!k)return;e.preventDefault();tween=null;
+  place(Math.min(3.09,Math.max(.05,ctl.getPolarAngle()+k[0])),ctl.getAzimuthalAngle()+k[1])});
+addEventListener('resize',size);
+function frame(now){
+  requestAnimationFrame(frame);
+  if(tween){const k=Math.min(1,Math.max(0,(now-tween.s)/tween.d)),e=k*k*(3-2*k);
+    place(tween.p0+tween.dp*e,tween.t0+tween.dt*e);cam.zoom=tween.z0+tween.dz*e;cam.updateProjectionMatrix();dirty=true;if(k===1)tween=null}
+  ctl.update(Math.min(.05,(now-last)/1000));last=now;
+  if(dirty){dirty=false;render()}
+}
+say();size();document.fonts?.ready.then(size);
+requestAnimationFrame(frame);
+</script>
+</body></html>
