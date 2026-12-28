@@ -69,6 +69,13 @@ section {
     min-height: auto;
 }
 
+/* Contact is the last section, so give it at least a screen's height below the
+   sticky nav. The menu link then lands its heading in the same spot as the others. */
+#contact {
+    min-height: calc(100vh - 6rem);
+    min-height: calc(100svh - 6rem);
+}
+
 .main-content {
     max-width: min(1100px, 90vw);
     margin: 0 auto;
@@ -523,6 +530,11 @@ footer {
 
     html {
         scroll-padding-top: 5rem;
+    }
+
+    #contact {
+        min-height: calc(100vh - 5rem);
+        min-height: calc(100svh - 5rem);
     }
 
     #highlighting-nav {
