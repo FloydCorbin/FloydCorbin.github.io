@@ -1,24 +1,26 @@
 :root {
-    --sky: #E65751;
-    --sky-strong: #C7362F; /* deeper coral: 4.9:1 with --white text, passes WCAG AA */
-    --sky-soft: #FDE7E6;
-    --golden: #B9BAA2;
-    --formal-blue: #1f2a37;
-    --soft-brown: #e7dfc2;
+    --coral: #E65751;
+    --coral-strong: #C7362F; /* deeper coral: 4.9:1 with --white text, passes WCAG AA */
+    --coral-soft: #FDE7E6;
+    --sage: #B9BAA2;
+    --navy: #1f2a37;
+    --sand: #e7dfc2;
     --white: #f5f7fb;
     --surface: #ffffff;
     --border: rgba(31, 42, 55, 0.18);
     --shadow: rgba(31, 42, 55, 0.18);
 }
 
+/* High-contrast mode reuses the same variable names with its own values,
+   so here --coral and --coral-strong are near-black and --coral-soft is pale yellow. */
 :root[data-theme="high-contrast"],
 body[data-theme="high-contrast"] {
-    --sky: #0d0d0d;
-    --sky-strong: #0d0d0d;
-    --sky-soft: #fff2b8;
-    --golden: #dfe6d3;
-    --formal-blue: #121212;
-    --soft-brown: #f7f1e6;
+    --coral: #0d0d0d;
+    --coral-strong: #0d0d0d;
+    --coral-soft: #fff2b8;
+    --sage: #dfe6d3;
+    --navy: #121212;
+    --sand: #f7f1e6;
     --white: #ffffff;
     --surface: #ffffff;
     --border: rgba(18, 18, 18, 0.45);
@@ -40,8 +42,8 @@ body {
     margin: 0;
     position: relative;
     min-height: 100vh;
-    background: linear-gradient(180deg, var(--soft-brown) 0%, var(--white) 28%, var(--white) 100%);
-    color: var(--formal-blue);
+    background: linear-gradient(180deg, var(--sand) 0%, var(--white) 28%, var(--white) 100%);
+    color: var(--navy);
     line-height: 1.6;
     font-size: 1rem;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -78,7 +80,7 @@ section {
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem clamp(1rem, 6vw, 5rem);
-    background-color: var(--sky);
+    background-color: var(--coral);
     color: var(--white);
     box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.2);
 }
@@ -113,7 +115,7 @@ h1 {
     font-size: clamp(2.25rem, 4vw, 4rem);
     line-height: 1.1;
     font-weight: 700;
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 h2,
@@ -123,7 +125,7 @@ h4 {
     margin-top: 0;
     margin-bottom: 1rem;
     padding: 0 0 0.5rem;
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 .profile-image {
@@ -139,7 +141,7 @@ h4 {
 
 nav {
     position: relative;
-    background-color: var(--golden);
+    background-color: var(--sage);
     border-bottom: 1px solid rgba(31, 42, 55, 0.08);
 }
 
@@ -171,7 +173,7 @@ nav {
     min-height: 44px;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    color: var(--formal-blue);
+    color: var(--navy);
     font-weight: 600;
     text-decoration: none;
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
@@ -180,53 +182,53 @@ nav {
 .nav-link:hover,
 .nav-link:focus-visible {
     background-color: rgba(230, 87, 81, 0.12);
-    color: var(--formal-blue);
+    color: var(--navy);
     box-shadow: 0 0 0 3px transparent;
 }
 
 /* .nav-pills is listed too so Bootstrap's blue active pill doesn't win */
 .nav-link.active,
 .nav-pills .nav-link.active {
-    background-color: var(--sky-strong);
+    background-color: var(--coral-strong);
     color: var(--white);
 }
 
 .contrast-toggle {
     border: 1px solid rgba(18, 18, 18, 0.2);
     background-color: var(--surface);
-    color: var(--formal-blue);
+    color: var(--navy);
     cursor: pointer;
     font: inherit;
     margin: 0.5rem clamp(1rem, 6vw, 5rem) 0.5rem 0;
 }
 
 body[data-theme="high-contrast"] .contrast-toggle {
-    background-color: var(--formal-blue);
-    border-color: var(--formal-blue);
+    background-color: var(--navy);
+    border-color: var(--navy);
     color: var(--white);
 }
 
 body[data-theme="high-contrast"] .contrast-toggle:hover,
 body[data-theme="high-contrast"] .contrast-toggle:focus-visible {
-    background-color: var(--sky);
+    background-color: var(--coral);
     color: var(--white);
 }
 
 a {
-    color: var(--sky);
+    color: var(--coral);
     text-decoration: underline;
 }
 
 a:hover,
 a:focus-visible {
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 .nav-link:focus-visible,
 button:focus-visible,
 a:focus-visible,
 img:focus-visible {
-    outline: 3px solid var(--formal-blue);
+    outline: 3px solid var(--navy);
     outline-offset: 3px;
 }
 
@@ -235,7 +237,7 @@ img:focus-visible {
     left: -9999px;
     top: 0;
     z-index: 1000;
-    background: var(--formal-blue);
+    background: var(--navy);
     color: var(--white);
     padding: 0.75rem 1rem;
     border-radius: 0 0 0.5rem 0.5rem;
@@ -257,7 +259,7 @@ img:focus-visible {
 }
 
 #quote {
-    color: var(--formal-blue);
+    color: var(--navy);
     font-size: clamp(1.4rem, 2vw, 2rem);
     line-height: 1.55;
     letter-spacing: 0.01em;
@@ -272,7 +274,7 @@ img:focus-visible {
 }
 
 #author {
-    color: var(--sky);
+    color: var(--coral);
     font-size: 1rem;
     margin-top: 0.25rem;
     text-align: right;
@@ -380,7 +382,7 @@ img:focus-visible {
     content: "•";
     position: absolute;
     left: 0;
-    color: var(--sky);
+    color: var(--coral);
     font-weight: 700;
 }
 
@@ -407,7 +409,7 @@ img:focus-visible {
     margin: -0.5rem 0 1rem;
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 .case-study dl {
@@ -425,7 +427,7 @@ img:focus-visible {
 .case-study dt {
     margin-bottom: 0.35rem;
     font-weight: 700;
-    color: var(--sky);
+    color: var(--coral);
 }
 
 .case-study dd {
@@ -443,16 +445,16 @@ img:focus-visible {
 }
 
 #mobile-nav .btn {
-    background-color: var(--sky-strong);
-    border-color: var(--sky-strong);
+    background-color: var(--coral-strong);
+    border-color: var(--coral-strong);
     color: var(--white);
     min-height: 44px;
 }
 
 #mobile-nav .btn:hover,
 #mobile-nav .btn:focus-visible {
-    background-color: var(--formal-blue);
-    border-color: var(--formal-blue);
+    background-color: var(--navy);
+    border-color: var(--navy);
     color: var(--white);
 }
 
@@ -463,14 +465,14 @@ img:focus-visible {
 }
 
 .dropdown-item {
-    color: var(--formal-blue);
+    color: var(--navy);
     text-decoration: none;
 }
 
 .dropdown-item:hover,
 .dropdown-item:focus-visible {
-    background-color: var(--sky-soft);
-    color: var(--sky);
+    background-color: var(--coral-soft);
+    color: var(--coral);
 }
 
 .dropdown-menu .contrast-toggle {
@@ -481,13 +483,13 @@ img:focus-visible {
     background: transparent;
     text-align: left;
     padding: 0.5rem 1rem;
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 .dropdown-menu .contrast-toggle:hover,
 .dropdown-menu .contrast-toggle:focus-visible {
-    background-color: var(--sky-soft);
-    color: var(--sky);
+    background-color: var(--coral-soft);
+    color: var(--coral);
 }
 
 footer {
@@ -499,7 +501,7 @@ footer {
 
 .copywright {
     margin: 0;
-    color: var(--formal-blue);
+    color: var(--navy);
 }
 
 @media screen and (max-width: 768px) {
@@ -580,11 +582,11 @@ footer {
     }
 }
 
-.side-project{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin:1.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--border);color:var(--formal-blue);text-decoration:none}
+.side-project{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin:1.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--border);color:var(--navy);text-decoration:none}
 .side-project img{flex:0 1 220px;width:220px;min-width:0}
 .side-project>span{flex:1 1 240px}
 .side-project strong{display:block;font-size:1.1rem}
-.side-project-cta{display:block;margin-top:.6rem;color:var(--sky);font-weight:600;text-decoration:underline}
+.side-project-cta{display:block;margin-top:.6rem;color:var(--coral);font-weight:600;text-decoration:underline}
 @media(max-width:600px){.side-project{justify-content:center}}
 
 /* Valley photo at the top of Outside work. The top edge is clipped to an
@@ -592,4 +594,4 @@ footer {
 .valley-photo{margin:0 0 1.5rem}
 .valley-photo picture{display:block;filter:drop-shadow(0 10px 18px var(--shadow))}
 .valley-photo img{display:block;width:100%;height:auto;border-radius:0 0 1rem 1rem;clip-path:polygon(0.00% 18.91%, 0.71% 19.24%, 1.43% 18.41%, 2.14% 17.63%, 2.86% 16.06%, 3.57% 15.10%, 4.29% 13.94%, 5.00% 14.15%, 5.71% 13.44%, 6.43% 13.73%, 7.14% 12.88%, 7.86% 11.47%, 8.57% 10.66%, 9.29% 9.16%, 10.00% 7.64%, 10.71% 7.22%, 11.43% 7.41%, 12.14% 6.35%, 12.86% 4.99%, 13.57% 4.51%, 14.29% 2.29%, 15.00% 1.37%, 15.71% 1.22%, 16.43% 1.43%, 17.14% 0.89%, 17.86% 2.11%, 18.57% 2.95%, 19.29% 3.38%, 20.00% 2.71%, 20.71% 2.76%, 21.43% 1.96%, 22.14% 1.27%, 22.86% 0.77%, 23.57% 0.00%, 24.29% 0.41%, 25.00% 0.22%, 25.71% 0.00%, 26.43% 0.18%, 27.14% 0.00%, 27.86% 0.27%, 28.57% 0.14%, 29.29% 0.88%, 30.00% 0.68%, 30.71% 0.93%, 31.43% 1.94%, 32.14% 2.60%, 32.86% 3.18%, 33.57% 2.96%, 34.29% 2.46%, 35.00% 2.63%, 35.71% 2.54%, 36.43% 2.69%, 37.14% 2.53%, 37.86% 1.63%, 38.57% 1.73%, 39.29% 1.54%, 40.00% 1.80%, 40.71% 1.01%, 41.43% 1.52%, 42.14% 1.26%, 42.86% 0.61%, 43.57% 1.04%, 44.29% 1.20%, 45.00% 1.13%, 45.71% 1.02%, 46.43% 1.14%, 47.14% 1.76%, 47.86% 2.33%, 48.57% 2.78%, 49.29% 3.76%, 50.00% 4.64%, 50.71% 4.28%, 51.43% 4.39%, 52.14% 4.97%, 52.86% 4.53%, 53.57% 4.75%, 54.29% 4.13%, 55.00% 4.62%, 55.71% 5.01%, 56.43% 5.50%, 57.14% 5.78%, 57.86% 6.70%, 58.57% 6.72%, 59.29% 6.41%, 60.00% 6.67%, 60.71% 6.41%, 61.43% 5.17%, 62.14% 5.59%, 62.86% 6.03%, 63.57% 6.03%, 64.29% 5.88%, 65.00% 5.23%, 65.71% 4.96%, 66.43% 5.30%, 67.14% 5.64%, 67.86% 5.27%, 68.57% 4.71%, 69.29% 5.65%, 70.00% 5.66%, 70.71% 6.10%, 71.43% 6.97%, 72.14% 5.68%, 72.86% 5.02%, 73.57% 4.66%, 74.29% 4.90%, 75.00% 4.83%, 75.71% 6.05%, 76.43% 6.42%, 77.14% 6.98%, 77.86% 6.71%, 78.57% 6.73%, 79.29% 7.11%, 80.00% 6.44%, 80.71% 6.37%, 81.43% 5.28%, 82.14% 5.26%, 82.86% 6.31%, 83.57% 6.83%, 84.29% 7.96%, 85.00% 9.43%, 85.71% 9.29%, 86.43% 9.53%, 87.14% 8.99%, 87.86% 8.83%, 88.57% 8.94%, 89.29% 8.23%, 90.00% 8.43%, 90.71% 7.81%, 91.43% 8.91%, 92.14% 10.48%, 92.86% 12.74%, 93.57% 14.53%, 94.29% 14.68%, 95.00% 14.98%, 95.71% 16.25%, 96.43% 16.71%, 97.14% 18.48%, 97.86% 19.17%, 98.57% 20.48%, 99.29% 22.09%, 100.00% 22.00%, 100% 100%, 0% 100%)}
-.valley-photo figcaption{margin-top:.6rem;font-size:.9rem;line-height:1.45;color:var(--formal-blue);text-align:center}
+.valley-photo figcaption{margin-top:.6rem;font-size:.9rem;line-height:1.45;color:var(--navy);text-align:center}
