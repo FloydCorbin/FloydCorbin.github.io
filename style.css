@@ -1,5 +1,6 @@
 :root {
     --sky: #E65751;
+    --sky-strong: #C7362F; /* deeper coral: 4.9:1 with --white text, passes WCAG AA */
     --sky-soft: #FDE7E6;
     --golden: #B9BAA2;
     --formal-blue: #1f2a37;
@@ -13,6 +14,7 @@
 :root[data-theme="high-contrast"],
 body[data-theme="high-contrast"] {
     --sky: #0d0d0d;
+    --sky-strong: #0d0d0d;
     --sky-soft: #fff2b8;
     --golden: #dfe6d3;
     --formal-blue: #121212;
@@ -178,12 +180,14 @@ nav {
 .nav-link:hover,
 .nav-link:focus-visible {
     background-color: rgba(230, 87, 81, 0.12);
-    color: var(--sky);
+    color: var(--formal-blue);
     box-shadow: 0 0 0 3px transparent;
 }
 
-.nav-link.active {
-    background-color: var(--sky);
+/* .nav-pills is listed too so Bootstrap's blue active pill doesn't win */
+.nav-link.active,
+.nav-pills .nav-link.active {
+    background-color: var(--sky-strong);
     color: var(--white);
 }
 
@@ -439,8 +443,8 @@ img:focus-visible {
 }
 
 #mobile-nav .btn {
-    background-color: var(--sky);
-    border-color: var(--sky);
+    background-color: var(--sky-strong);
+    border-color: var(--sky-strong);
     color: var(--white);
     min-height: 44px;
 }
