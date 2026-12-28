@@ -1,6 +1,7 @@
 :root {
     --coral: #E65751;
     --coral-strong: #C7362F; /* deeper coral: 4.9:1 with --white text, passes WCAG AA */
+    --coral-dark: #B22F28; /* coral for text and links: 4.7:1 or better on every page background, WCAG AA */
     --coral-soft: #FDE7E6;
     --sage: #B9BAA2;
     --navy: #1f2a37;
@@ -12,11 +13,12 @@
 }
 
 /* High-contrast mode reuses the same variable names with its own values,
-   so here --coral and --coral-strong are near-black and --coral-soft is pale yellow. */
+   so here --coral, --coral-strong and --coral-dark are near-black and --coral-soft is pale yellow. */
 :root[data-theme="high-contrast"],
 body[data-theme="high-contrast"] {
     --coral: #0d0d0d;
     --coral-strong: #0d0d0d;
+    --coral-dark: #0d0d0d;
     --coral-soft: #fff2b8;
     --sage: #dfe6d3;
     --navy: #121212;
@@ -215,7 +217,7 @@ body[data-theme="high-contrast"] .contrast-toggle:focus-visible {
 }
 
 a {
-    color: var(--coral);
+    color: var(--coral-dark);
     text-decoration: underline;
 }
 
@@ -274,7 +276,7 @@ img:focus-visible {
 }
 
 #author {
-    color: var(--coral);
+    color: var(--coral-dark);
     font-size: 1rem;
     margin-top: 0.25rem;
     text-align: right;
@@ -427,7 +429,7 @@ img:focus-visible {
 .case-study dt {
     margin-bottom: 0.35rem;
     font-weight: 700;
-    color: var(--coral);
+    color: var(--coral-dark);
 }
 
 .case-study dd {
@@ -472,7 +474,7 @@ img:focus-visible {
 .dropdown-item:hover,
 .dropdown-item:focus-visible {
     background-color: var(--coral-soft);
-    color: var(--coral);
+    color: var(--coral-dark);
 }
 
 .dropdown-menu .contrast-toggle {
@@ -489,7 +491,7 @@ img:focus-visible {
 .dropdown-menu .contrast-toggle:hover,
 .dropdown-menu .contrast-toggle:focus-visible {
     background-color: var(--coral-soft);
-    color: var(--coral);
+    color: var(--coral-dark);
 }
 
 footer {
@@ -586,7 +588,7 @@ footer {
 .side-project img{flex:0 1 220px;width:220px;min-width:0}
 .side-project>span{flex:1 1 240px}
 .side-project strong{display:block;font-size:1.1rem}
-.side-project-cta{display:block;margin-top:.6rem;color:var(--coral);font-weight:600;text-decoration:underline}
+.side-project-cta{display:block;margin-top:.6rem;color:var(--coral-dark);font-weight:600;text-decoration:underline}
 @media(max-width:600px){.side-project{justify-content:center}}
 
 /* Valley photo at the top of Outside work. The top edge is clipped to an
