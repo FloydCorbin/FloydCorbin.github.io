@@ -99,9 +99,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function updateContrastToggleState() {
     var isHighContrast = isHighContrastThemeEnabled();
     document.querySelectorAll("[data-contrast-toggle]").forEach(function (toggleButton) {
+      // The label stays "High contrast"; aria-pressed tells screen readers whether it is on (WCAG 2.5.3)
       toggleButton.setAttribute("aria-pressed", String(isHighContrast));
-      toggleButton.setAttribute("aria-label", isHighContrast ? "Disable high contrast mode" : "Enable high contrast mode");
-      toggleButton.textContent = isHighContrast ? "Normal contrast" : "High contrast";
+      toggleButton.removeAttribute("aria-label");
     });
   }
 
